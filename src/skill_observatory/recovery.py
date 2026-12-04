@@ -46,7 +46,13 @@ def rebuild(root,backup,apply=False):
             if prior.execute('PRAGMA integrity_check').fetchall()!=[('ok',)]:raise ValueError('RECOVERY_BACKUP_NOT_HEALTHY')
             old={(k,i):v for k,i,v in prior.execute('SELECT kind,id,data FROM entities NOT INDEXED')}
         with _open(source) as damaged:
-            checks=[r[0] for r in damaged.execute('PRAGMA integrity_check(32)')]
+            # A damaged index can make SQLite's integrity pragma itself fail.
+            # Preserve that failure in the receipt, then validate source rows by
+            # unindexed scans while rebuilding every index in a fresh database.
+            try:
+                checks=[r[0] for r in damaged.execute('PRAGMA integrity_check(32)')]
+            except sqlite3.DatabaseError as error:
+                checks=['INTEGRITY_CHECK_UNREADABLE:'+type(error).__name__]
             indexed=set(damaged.execute('SELECT kind,id FROM entities INDEXED BY sqlite_autoindex_entities_1'))
             good={};bad=[]
             for rowid,kind,id,data in damaged.execute('SELECT rowid,kind,id,data FROM entities NOT INDEXED'):

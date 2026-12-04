@@ -3,6 +3,8 @@ import gzip
 import shutil
 import sqlite3
 import time
+from contextlib import contextmanager
+from pathlib import Path
 from fastapi.testclient import TestClient
 import pytest
 from skill_observatory.store import Store,canonical
@@ -97,6 +99,32 @@ def test_recovery_accepts_losslessly_compressed_healthy_backup(tmp_path):
     backup=tmp_path/'backup.sqlite3.gz';backup.write_bytes(gzip.compress(store.db_path.read_bytes(),mtime=0))
     result=rebuild(store.root,backup,apply=True)
     assert result['applied'] and Store(store.root).get('authority_grants','owner')['status']=='authorized'
+
+
+def test_recovery_rebuilds_when_integrity_check_cannot_read_damaged_index(tmp_path,monkeypatch):
+    """The raw tables remain usable even when SQLite rejects the index audit."""
+    from skill_observatory import recovery
+    store=Store(tmp_path/'state');store.put('authority_grants',{'id':'owner','status':'authorized'})
+    with store.connect() as db:db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+    backup=tmp_path/'backup.sqlite3';shutil.copy2(store.db_path,backup)
+    original_open=recovery._open
+
+    class DamagedConnection:
+        def __init__(self,connection):self.connection=connection
+        def execute(self,sql,*args):
+            if sql.startswith('PRAGMA integrity_check'):raise sqlite3.DatabaseError('simulated damaged index')
+            return self.connection.execute(sql,*args)
+        def __getattr__(self,name):return getattr(self.connection,name)
+
+    @contextmanager
+    def injected_open(path):
+        with original_open(path) as connection:
+            yield DamagedConnection(connection) if Path(path).resolve()==store.db_path else connection
+
+    monkeypatch.setattr(recovery,'_open',injected_open)
+    result=recovery.rebuild(store.root,backup,apply=True)
+    assert result['integrity_before']==['INTEGRITY_CHECK_UNREADABLE:DatabaseError']
+    with Store(store.root).connect() as db:assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
 
 
 def test_coalesced_worker_progress_preserves_last_collection_stats(tmp_path,monkeypatch):
