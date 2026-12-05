@@ -448,7 +448,7 @@ def test_selected_child_refuses_logical_parent_and_surface_drift(tmp_path, patch
 
 
 @pytest.mark.parametrize('child', [False, True])
-@pytest.mark.parametrize('version', ['0.167.0-alpha.3.2', '0.167.0-alpha.4.1', '0.169.0-alpha.11.1'])
+@pytest.mark.parametrize('version', ['0.167.0-alpha.3.2', '0.167.0-alpha.4.1', '0.169.0-alpha.11.1', '0.173.0-alpha.4.1'])
 @pytest.mark.parametrize('patch', [
     {'cli_version': '0.167.0-alpha.3.3'},
     {'cli_version': '0.167.0-alpha.4.2'},
@@ -475,7 +475,7 @@ def test_current_automation_and_child_refuse_adjacent_contracts(tmp_path, child,
     assert_unobserved(store)
 
 
-@pytest.mark.parametrize('version', ['0.167.0-alpha.3.2', '0.167.0-alpha.4.1', '0.169.0-alpha.11.1'])
+@pytest.mark.parametrize('version', ['0.167.0-alpha.3.2', '0.167.0-alpha.4.1', '0.169.0-alpha.11.1', '0.173.0-alpha.4.1'])
 @pytest.mark.parametrize('patch', [
     {'depth': 2}, {'depth': True}, {'depth': '1'},
     {'parent_thread_id': 'foreign'}, {'parent_thread_id': None},
@@ -493,7 +493,7 @@ def test_current_child_refuses_spawn_drift(tmp_path, version, patch):
 
 
 @pytest.mark.parametrize('multi_agent_version', [None, 'v2'])
-@pytest.mark.parametrize('version', ['0.167.0-alpha.3.2', '0.167.0-alpha.4.1', '0.169.0-alpha.11.1'])
+@pytest.mark.parametrize('version', ['0.167.0-alpha.3.2', '0.167.0-alpha.4.1', '0.169.0-alpha.11.1', '0.173.0-alpha.4.1'])
 def test_current_child_requires_observed_multi_agent_version(tmp_path, multi_agent_version, version):
     store, path, meta, source = selected_shape(tmp_path, True)
     meta.update(cli_version=version, multi_agent_version=multi_agent_version)
@@ -512,9 +512,10 @@ def test_current_child_requires_observed_multi_agent_version(tmp_path, multi_age
     ({'originator': 'codex_exec', 'source': 'exec'}, 'codex-cli', 'TRANSCRIPT_SOURCE_SCHEMA_UNVERIFIED'),
     ({'cli_version': '0.167.0-alpha.4.2'}, 'codex-desktop', 'TRANSCRIPT_VERSION_UNVERIFIED'),
     ({'cli_version': '0.169.0-alpha.11.2'}, 'codex-desktop', 'TRANSCRIPT_VERSION_UNVERIFIED'),
+    ({'cli_version': '0.173.0-alpha.4.2'}, 'codex-desktop', 'TRANSCRIPT_VERSION_UNVERIFIED'),
     ({'cli_version': '0.169.0'}, 'codex-desktop', 'TRANSCRIPT_VERSION_UNVERIFIED'),
 ])
-@pytest.mark.parametrize('version', ['0.167.0-alpha.4.1', '0.169.0-alpha.11.1'])
+@pytest.mark.parametrize('version', ['0.167.0-alpha.4.1', '0.169.0-alpha.11.1', '0.173.0-alpha.4.1'])
 def test_current_user_refuses_unverified_surfaces_and_identity(tmp_path, patch, source, reason, version):
     store, path, meta, _ = selected_shape(tmp_path)
     meta['cli_version'] = version
@@ -524,7 +525,7 @@ def test_current_user_refuses_unverified_surfaces_and_identity(tmp_path, patch, 
     assert_unobserved(store)
 
 
-@pytest.mark.parametrize('version', ['0.167.0-alpha.4.1', '0.169.0-alpha.11.1'])
+@pytest.mark.parametrize('version', ['0.167.0-alpha.4.1', '0.169.0-alpha.11.1', '0.173.0-alpha.4.1'])
 def test_current_user_refuses_foreign_session_and_scope(tmp_path, version):
     store, path, meta, source = selected_shape(tmp_path)
     meta['cli_version'] = version
