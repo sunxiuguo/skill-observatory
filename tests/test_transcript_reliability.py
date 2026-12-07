@@ -316,6 +316,8 @@ def assert_unobserved(store):
     (False, 'user'), (False, 'automation'), (True, 'v1'), (True, 'current'),
     (False, 'latest_user'), (False, 'latest_automation'), (True, 'latest_child'),
     (False, 'alpha169_user'), (False, 'alpha169_automation'), (True, 'alpha169_child'),
+    (False, 'alpha171_user'), (False, 'alpha171_automation'),
+    (False, 'alpha174_user'), (False, 'alpha174_automation'),
 ])
 @pytest.mark.parametrize('terminal', ['task_complete', 'turn_aborted'])
 def test_selected_shapes_bind_read_identity_and_repeat_at_eof(tmp_path, child, surface, terminal):
@@ -332,6 +334,12 @@ def test_selected_shapes_bind_read_identity_and_repeat_at_eof(tmp_path, child, s
         meta['cli_version'] = '0.169.0-alpha.11.1'
         if not child:
             meta['thread_source'] = 'user' if surface == 'alpha169_user' else 'automation'
+    elif surface in ('alpha171_user', 'alpha171_automation'):
+        meta['cli_version'] = '0.171.0-alpha.13.2'
+        meta['thread_source'] = 'user' if surface == 'alpha171_user' else 'automation'
+    elif surface in ('alpha174_user', 'alpha174_automation'):
+        meta['cli_version'] = '0.174.0-alpha.17'
+        meta['thread_source'] = 'user' if surface == 'alpha174_user' else 'automation'
     write_meta(path, meta)
     skill = tmp_path / 'project' / 'flow'
     skill.mkdir()

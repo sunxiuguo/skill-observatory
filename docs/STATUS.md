@@ -1,3 +1,17 @@
+# Desktop 0.171/0.174 会话采集准入 — 2026-12-07
+
+已从真实获授权 Desktop automation 根会话确认
+`0.171.0-alpha.13.2` 与 `0.174.0-alpha.17` 的独立会话形状和已准入
+`0.173.0-alpha.4.1` 一致：`source=vscode`、`thread_source` 为 `user` 或
+`automation`、无父会话，且 `session_id == id`。现仅准入这两个精确版本的
+Desktop 根会话；CLI、子会话、非 vscode 来源和不匹配身份继续拒绝。
+
+实际读入 8 份新版本来源共 118 个事件，身份回读一致、无 gap；另重读两份
+历史压缩来源共 36 个事件，也无 gap。717 项本地回归通过，14 项环境相关用例
+跳过；常驻服务仍是旧制品，未升级。此修复仅证明采集和身份归因，不能证明
+Skill 遵循、任务改善、真实用户效果或方法递归；语义审阅仍保持
+`semantic_integration_hold`。
+
 # Desktop 0.173 会话采集准入 — 2026-12-05
 
 近期两份获授权 Desktop automation 会话使用精确版本
