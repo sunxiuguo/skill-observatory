@@ -1,3 +1,16 @@
+# 主动审查批次完成（无源码修复）— 2026-12-08
+
+主动批次 `pr_7d8dbb3f80a842c3a24d8160` 已完成。8 份已认证的 Desktop
+根会话（`0.171.0-alpha.13.2` 3 份、`0.174.0-alpha.17` 5 份）读入 109 个
+新事件，均无 gap；3 份历史压缩来源通过受限临时完整读取。10 份可读来源均未给出
+可独立归因的 Skill 缺陷或任务改善真值，故记录为 `no_change`；2 份索引/来源 cwd
+身份不一致保留为 `follow_up`，未扩展 adapter 或伪造归因。
+
+三个 worker 健康并持续推进，语义审阅仍为 `semantic_integration_hold`：原后台
+Provider owner 不可用，未经授权不重试或替换。账本观察仅证明采集与审查记账；
+Skill 改善保持 HOLD、真实用户效果 UNKNOWN、方法递归 UNVERIFIED。本轮没有源码、
+Skill、服务或安装变更。
+
 # Desktop 0.171/0.174 会话采集准入 — 2026-12-07
 
 已从真实获授权 Desktop automation 根会话确认
