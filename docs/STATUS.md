@@ -1,3 +1,22 @@
+# 主动审查批次完成（无源码修复）— 2026-12-10
+
+主动批次 `pr_6204b72370e323b7fbfd37fc` 已完成，12 份来源和系统项全部
+记账，审查期间无来源变化。5 份有完整终态的 AI-Brain 定时维护会话均只证明
+确定性巡检稳定；2 份近期来源尚无终态收据，保留 `follow_up`。4 份
+index/source cwd 不匹配和 1 份未认证版本继续为显式身份边界，没有扩大
+adapter 准入或将缺口填为零。
+
+系统项显示三个 worker 健康，但候选、独立评测、安装和激活仍为空。首个改善
+断点是原 background Provider owner 不可用（`semantic_integration_hold`），并有
+4 份事实输入缺少任务目标/成功标准，其中 2 份还缺 capability version；本轮
+不替换 Provider、不重试或重放未知执行。Skill 改善保持 HOLD，真实用户效果
+UNKNOWN，方法递归 UNVERIFIED。
+
+`uv run python scripts/check_project_contract.py` 通过；proactive、source review
+及 transcript lifecycle/reliability 测试共 `332 passed`。Docker 不可用，故未对
+容器门作通过声明。固化结论为 `project_record`；下一轮从保留的 follow-up 和
+原 owner 证据接续。
+
 # 主动审查批次完成（无源码修复）— 2026-12-09
 
 主动批次 `pr_2b26872a02143bd6b286e631` 已完成。7 份近期 AI-Brain
