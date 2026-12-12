@@ -20,6 +20,7 @@ from .transcripts import _identity, _inside_scope
 
 VERSION = 'proactive-review-v1'
 DISPOSITIONS = {'no_change', 'candidate', 'repaired', 'hold', 'follow_up'}
+JOB_STATUSES = ('queued', 'running', 'deferred', 'hold', 'completed', 'failed', 'cancelled')
 
 
 def _code_identity():
@@ -33,7 +34,12 @@ def audit(store, stamp):
     with store.connect() as db:
         jobs = [dict(r) for r in db.execute(
             'SELECT status,substr(reason_code,1,160) AS reason_code,count(*) AS count '
-            'FROM jobs GROUP BY status,reason_code ORDER BY count(*) DESC LIMIT 16')]
+            "FROM jobs WHERE status IN ({}) GROUP BY status,reason_code ORDER BY count(*) DESC LIMIT 16"
+            .format(','.join('?' for _ in JOB_STATUSES)), JOB_STATUSES)]
+        invalid_job_statuses = [dict(r) for r in db.execute(
+            "SELECT substr(COALESCE(status,''),1,160) AS status,count(*) AS count "
+            "FROM jobs WHERE status IS NULL OR status NOT IN ({}) GROUP BY status ORDER BY count(*) DESC LIMIT 16"
+            .format(','.join('?' for _ in JOB_STATUSES)), JOB_STATUSES)]
         adapters = [dict(r) for r in db.execute(
             "SELECT substr(json_extract(data,'$.reason_code'),1,160) AS reason_code,count(*) AS count "
             "FROM entities WHERE kind='adapter_errors' AND json_extract(data,'$.created_at')>=? "
@@ -76,7 +82,8 @@ def audit(store, stamp):
     settings = store.settings()
     from .capabilities import drift_actions
     return {'code_sha256': _code_identity(), 'counts': counts,
-            'jobs': jobs, 'adapter_causes_7d': adapters, 'pending_experiments': pending,
+            'jobs': jobs, 'invalid_job_statuses': invalid_job_statuses,
+            'adapter_causes_7d': adapters, 'pending_experiments': pending,
             'held_experiments': held, 'candidate_readiness': readiness,
             'more_candidate_readiness': len(unstarted) > 16, 'collector_coverage_gaps': coverage,
             'evidence_build_actions': evidence_actions(store),

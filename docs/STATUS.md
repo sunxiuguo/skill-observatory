@@ -1,3 +1,20 @@
+# 主动审查链路完整性修复 — 2026-12-12
+
+已完成连续两批主动审查：`pr_f5b058ba5c877fbb7600e651` 与其即时 self
+复查 `pr_85668c1b05fd2c50c533ffef`，各 12 份来源加系统项均已记账，第二批
+审查期间没有来源变化。9 份精确 Desktop `0.176.0-alpha.10` 来源继续
+`hold`，3 份 index/source cwd 不一致及 2 份 Bybit 历史来源继续
+`follow_up`；8 份既有已准入版本经受限完整读取后为 `no_change`。没有扩大
+adapter 准入，也没有新的可归因 Skill 缺陷、候选、安装或任务改善真值。
+
+系统自审发现 `audit()` 将两条历史畸形 job 的时间戳当成运行状态汇总。现仅把
+合法状态放入 `jobs`，并以 `invalid_job_statuses` 单独、只读地报告异常；历史行
+未删除、未改写。新增回归覆盖该边界；337 项主动审查/来源/转录/后台检查和合同
+检查均通过。三个 worker 仍健康，语义审阅仍为
+`semantic_integration_hold`，首个阻塞是原 background Provider owner 不可用及
+缺少任务目标/成功标准等诊断事实。Skill 改善为 HOLD，真实用户效果 UNKNOWN，
+方法递归 UNVERIFIED。
+
 # 主动审查批次完成（无源码修复）— 2026-12-11
 
 主动批次 `pr_4d4928d8cb7d2f74ea0cc21f` 已完成，12 份来源和系统项全部

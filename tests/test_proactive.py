@@ -351,6 +351,17 @@ def test_self_signals_read_real_receipt_kind_and_explain_unstarted_candidate(tmp
     assert signals['candidate_readiness'][0]['reason_code'] == 'VERIFIED_ATTRIBUTION_REQUIRED'
 
 
+def test_self_signals_preserve_invalid_job_statuses_without_calling_them_workflow_states(tmp_path):
+    from skill_observatory.proactive import audit
+    s, scope, index = setup(tmp_path)
+    with s.connect() as db:
+        db.execute("INSERT INTO jobs(id,run_id,status,created_at) VALUES('valid','run','queued','now')")
+        db.execute("INSERT INTO jobs(id,run_id,status,created_at) VALUES('legacy','run','2026-10-08T08:52:54Z','now')")
+    signals = audit(s, STAMP)
+    assert signals['jobs'] == [{'status': 'queued', 'reason_code': None, 'count': 1}]
+    assert signals['invalid_job_statuses'] == [{'status': '2026-10-08T08:52:54Z', 'count': 1}]
+
+
 def test_conflict_or_absent_evidence_rolls_back_entire_finish(tmp_path):
     s, scope, index = setup(tmp_path); chat(scope, index, 'one')
     b = plan(s, index, stamp=STAMP); r = receipt(s, b)
