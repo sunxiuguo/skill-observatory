@@ -267,8 +267,12 @@ def process_one(store, reviewer=None):
         except Exception as ex:
             from .reviewer import ReviewDeferred
             attempts=[a for a in store.list('review_attempts') if a.get('run_id')==r['id'] and a.get('admission_sha256')]
-            deferred=isinstance(ex,ReviewDeferred) and not attempts
             reason=str(ex) if re.fullmatch(r'[A-Z0-9_:-]{1,160}',str(ex)) else type(ex).__name__
+            configured_hold=(store.get('runtime','reviewer') or {}).get('execution_hold')
+            # An owner's explicit execution HOLD is a stable safety boundary,
+            # not a transient admission failure. Retrying it on every eligible
+            # interval inflates attempts and obscures the real blocked state.
+            deferred=isinstance(ex,ReviewDeferred) and not attempts and reason!=configured_hold
             with store.connect() as db:db.execute("UPDATE jobs SET status=?,reason_code=?,lease_until=0,eligible_at=? WHERE id=?",('deferred' if deferred else 'hold',reason,ex.eligible_at if deferred else 0,job['id']))
             # Pre-dispatch rejection is a job state, not a consumed model attempt.
             return None

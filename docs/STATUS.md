@@ -1,5 +1,24 @@
 # 主动审查链路完整性修复 — 2026-12-12
 
+# Owner HOLD 队列止损 — 2026-12-14
+
+主动批次 `pr_c9b94c42093fcf09b0ba0a3e` 已生成并完整记账：两份精确
+Desktop `0.174.0-alpha.17` 正文在 64 MiB/15 秒边界内完整复读后为
+`no_change`；一份同版本来源仅有 metadata，保持 `hold`。四份
+index/source cwd 不一致继续 `follow_up`，五份 `0.176.0-alpha.10` 来源保持
+`hold`。系统项的源码在审查期间发生预期变更，账本已将该项自动降为即时
+`follow_up`；没有扩大 adapter 准入、创建候选、安装或宣称任务改善。
+
+系统项发现真实状态机缺陷：原 owner 的显式
+`BACKGROUND_OWNER_UNAVAILABLE` 被误当作可重试 defer；一小时到期后重新入队，
+导致同一历史作业重复租约（抽样最老项 765 次），掩盖了稳定的语义集成阻塞。现在
+`process_one()` 将与当前 reviewer `execution_hold` 匹配的 defer 固化为 job
+`hold`；其他未尝试的临时 admission defer 不变。新增回归验证该路径只租约一次且
+不能重新领取。全量回归 `719 passed, 14 skipped`、合同检查与 diff 检查通过。
+常驻不可变服务未升级，因此现有私有账本的历史积压不在本轮源码验证中改写；语义
+审阅仍为 `semantic_integration_hold`。Skill 改善 HOLD，真实用户效果 UNKNOWN，
+方法递归 UNVERIFIED。
+
 已完成连续两批主动审查：`pr_f5b058ba5c877fbb7600e651` 与其即时 self
 复查 `pr_85668c1b05fd2c50c533ffef`，各 12 份来源加系统项均已记账，第二批
 审查期间没有来源变化。9 份精确 Desktop `0.176.0-alpha.10` 来源继续

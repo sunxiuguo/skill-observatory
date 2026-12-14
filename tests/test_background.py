@@ -66,6 +66,24 @@ def test_owner_hold_is_not_overridden_by_transport_qualification(tmp_path,monkey
     assert state['execution_hold']=='BACKGROUND_SEMANTIC_INTEGRATION_HOLD'
 
 
+def test_owner_execution_hold_stops_pre_dispatch_retry_loop(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from skill_observatory import configuration
+    from skill_observatory.runtime import spool,ingest,process_one
+    from skill_observatory.store import Store
+    store=Store(tmp_path/'state');store.settings({'scopes':[str(tmp_path)]})
+    owner=SimpleNamespace(transport_certification={'verified':True,'proof_sha256':'a'*64},
+        execution_hold='BACKGROUND_OWNER_UNAVAILABLE')
+    monkeypatch.setattr(configuration,'_owner',lambda *args:(SimpleNamespace(make_reviewer=lambda:owner),{'owner_sha256':'b'*64}))
+    held=configuration.load_reviewer(store,isolated=False)
+    spool(store,{'hook_event_name':'Stop','session_id':'session','turn_id':'turn','cwd':str(tmp_path)})
+    ingest(store)
+    assert process_one(store,held) is None
+    job=store.jobs()[0]
+    assert job['status']=='hold' and job['reason_code']=='BACKGROUND_OWNER_UNAVAILABLE'
+    assert job['attempts']==1 and store.lease() is None
+
+
 def test_guard_records_request_wait_and_rejects_bad_size_without_upstream():
     with ToolFreeGuard('https://example.invalid/v1','model') as guard:
         try:
